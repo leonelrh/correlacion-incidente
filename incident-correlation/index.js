@@ -33,7 +33,7 @@ functions.cloudEvent('processNetworkEvent', async (cloudEvent) => {
     //logica
     // Llamar al Notification Service
     const response = await axios.post(
-        'https://URL-DEL-NOTIFICATION-SERVICE/notify',
+        'https://notification-dispatch-949052388233.us-central1.run.app/notify',
         event,
         {
           headers: {
