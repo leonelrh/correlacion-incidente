@@ -1,15 +1,13 @@
-const functions = require('@google-cloud/functions-framework');
+const express = require('express');
 
-functions.cloudEvent('notifyAffectedCustomers', (cloudEvent) => {
+const app = express();
+
+app.use(express.json());
+
+app.post('/notify', async (req, res) => {
   try {
-    // Decodificar el mensaje recibido desde Pub/Sub
-    const data = Buffer.from(
-        cloudEvent.data.message.data,
-        'base64'
-    ).toString('utf8');
 
-    // Convertir el JSON a objeto
-    const event = JSON.parse(data);
+    const event = req.body;
 
     console.log('========== NOTIFICATION SERVICE ==========');
     console.log(`Correlation ID : ${event.correlationId}`);
@@ -17,21 +15,39 @@ functions.cloudEvent('notifyAffectedCustomers', (cloudEvent) => {
     console.log(`Event Type     : ${event.networkEvent.eventType}`);
     console.log(`Severity       : ${event.networkEvent.severity}`);
 
-    // Simulación del envío de notificaciones
-    console.log('[NOTIFICATION] 📲 Enviando notificaciones a los clientes afectados...');
-    console.log(`[NOTIFICATION] 📍 Zona afectada: ${event.networkEvent.estimatedScope.geographicArea}`);
-    console.log(`[NOTIFICATION] 👥 Clientes afectados: ${event.networkEvent.estimatedScope.estimatedCustomersAffected}`);
+    console.log('[NOTIFICATION] 📲 Enviando notificaciones...');
 
     console.log(
-        `[NOTIFICATION] ✅ Notificaciones enviadas por incidente ` +
-        `${event.networkEvent.eventId} ` +
-        `(${event.networkEvent.eventType})`
+        `[NOTIFICATION] Zona: ${event.networkEvent.estimatedScope.geographicArea}`
     );
 
-    console.log('[NOTIFICATION] =================================');
+    console.log(
+        `[NOTIFICATION] Clientes afectados: ${event.networkEvent.estimatedScope.estimatedCustomersAffected}`
+    );
+
+    console.log(
+        `[NOTIFICATION] Notificaciones enviadas correctamente para el incidente ${event.networkEvent.eventId}`
+    );
+
+    res.status(200).json({
+      success: true,
+      message: 'Notificaciones enviadas correctamente.'
+    });
 
   } catch (error) {
-    console.error('Error procesando el evento de red:', error);
-    throw error;
+
+    console.error(error);
+
+    res.status(500).json({
+      success: false,
+      error: error.message
+    });
+
   }
+});
+
+const PORT = process.env.PORT || 8080;
+
+app.listen(PORT, () => {
+  console.log(`Notification Service iniciado en puerto ${PORT}`);
 });

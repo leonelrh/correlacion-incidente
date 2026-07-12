@@ -1,6 +1,7 @@
 const functions = require('@google-cloud/functions-framework');
+const axios = require('axios');
 
-functions.cloudEvent('processNetworkEvent', (cloudEvent) => {
+functions.cloudEvent('processNetworkEvent', async (cloudEvent) => {
   try {
     // Decodificar el mensaje recibido desde Pub/Sub
     const data = Buffer.from(
@@ -8,10 +9,8 @@ functions.cloudEvent('processNetworkEvent', (cloudEvent) => {
         'base64'
     ).toString('utf8');
 
-    // Convertir el JSON a objeto
     const event = JSON.parse(data);
 
-    // Registrar la información recibida
     console.log('===== NETWORK EVENT RECEIVED =====');
     console.log(`Correlation ID : ${event.correlationId}`);
     console.log(`Event ID       : ${event.networkEvent.eventId}`);
@@ -31,15 +30,28 @@ functions.cloudEvent('processNetworkEvent', (cloudEvent) => {
     console.log(`Area           : ${event.networkEvent.estimatedScope.geographicArea}`);
     console.log(`Customers      : ${event.networkEvent.estimatedScope.estimatedCustomersAffected}`);
 
-    // Aquí iría la lógica de negocio
-    // - Actualizar estado de la red
-    // - Crear incidente
-    // - Notificar otros sistemas
-    // - Persistir en Firestore o BigQuery
-    // etc.
+    //logica
+    // Llamar al Notification Service
+    const response = await axios.post(
+        'https://URL-DEL-NOTIFICATION-SERVICE/notify',
+        event,
+        {
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        }
+    );
+
+    console.log(`Notification Service respondió con HTTP ${response.status}`);
+    console.log('Evento enviado correctamente al Notification Service.');
 
   } catch (error) {
     console.error('Error procesando el evento de red:', error);
+
+    if (error.response) {
+      console.error('Respuesta del Notification Service:', error.response.data);
+    }
+
     throw error;
   }
 });
