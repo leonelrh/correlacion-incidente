@@ -6,7 +6,7 @@ const app = express();
 const pubsub = new PubSub();
 
 // Reemplazar por el nombre real del tópico
-const TOPIC_NAME = 'network-events';
+const TOPIC_NAME = 'flk-dev-integration-topic';
 
 /**
  * Genera un evento de red mock
